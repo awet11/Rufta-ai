@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ti">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#134e5e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ሩፍታ AI</title>
+    <link rel="icon" id="appFavicon" type="image/png">
+    <link rel="apple-touch-icon" id="appleIcon">
+    <link rel="manifest" id="appManifest">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            color: #fff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(12px);
+            border-radius: 22px;
+            padding: 25px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        h1 { text-align: center; font-size: 28px; margin-bottom: 5px; letter-spacing: 1px; }
+        p.subtitle { text-align: center; font-size: 14px; color: #e0f2f1; margin-bottom: 20px; }
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            margin-bottom: 15px;
+            font-size: 16px;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.95);
+            color: #222;
+        }
+        button.main-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ffb703;
+            color: #023047;
+            font-weight: bold;
+            font-size: 17px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button.main-btn:hover { background: #fb8500; color: #fff; }
+        .result-box {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 18px;
+            border-radius: 14px;
+            line-height: 1.75;
+            font-size: 16px;
+            display: none;
+            white-space: pre-wrap;
+            border-left: 4px solid #ffb703;
+        }
+        button.share-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 12px;
+            background: #25D366;
+            color: #fff;
+            font-weight: bold;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: none;
+        }
+        .lang-switch {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .lang-btn {
+            padding: 7px 16px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .lang-btn.active { background: #ffb703; color: #023047; font-weight: bold; }
+        footer {
+            margin-top: auto;
+            padding-top: 25px;
+            font-size: 12px;
+            color: #e0f2f1;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🌿 ሩፍታ AI</h1>
+    <p class="subtitle">ንዝተጨነቐት ነፍሲ ካብ ቃል ኣምላኽ ዝተረኽበ ዕረፍትን ምኽርን</p>
+
+    <div class="lang-switch">
+        <button class="lang-btn active" onclick="setLang('ti', this)">ትግርኛ</button>
+        <button class="lang-btn" onclick="setLang('en', this)">English</button>
+    </div>
+
+    <textarea id="userProblem" rows="4" placeholder="እንታይ ይስምዓካ ኣሎ? ጭንቀትካ ወይ ጸገምካ ኣብዚ ጽሓፍ..."></textarea>
+    
+    <button class="main-btn" onclick="getComfort()">ሩፍታን ቃልን ርኸብ</button>
+
+    <div class="result-box" id="resultBox"></div>
+    <button class="share-btn" id="shareBtn" onclick="shareWord()">📤 ንኻልኦት ኣካፍል (Share)</button>
+</div>
+
+<footer>
+    © 2026 ሩፍታ AI (Rufta AI). All Rights Reserved.
+</footer>
+
+<script>
+    const API_KEY = "AQ.Ab8RN6 + K2XMaEX9gz8dEiBzB5N5cZFb_-qdz4AZO2eZ0yxdTg6g"; 
+    let currentLang = 'ti';
+
+    // ናይ ሩፍታ AI ሎጎ (App Icon) ን Manifest ን ብገዛእ ርእሱ ዝፈጥር ኮድ
+    (function setupPWA() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#134e5e';
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.fillStyle = '#ffb703';
+        ctx.beginPath();
+        ctx.arc(256, 256, 200, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#023047';
+        ctx.font = 'bold 120px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ሩፍታ', 256, 260);
+        const iconUrl = canvas.toDataURL('image/png');
+
+        document.getElementById('appFavicon').href = iconUrl;
+        document.getElementById('appleIcon').href = iconUrl;
+
+        const manifest = {
+            name: "ሩፍታ AI (Rufta AI)",
+            short_name: "ሩፍታ AI",
+            start_url: window.location.href,
+            display: "standalone",
+            background_color: "#134e5e",
+            theme_color: "#134e5e",
+            icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        document.getElementById('appManifest').href = URL.createObjectURL(blob);
+    })();
+
+    function setLang(lang, btn) {
+        currentLang = lang;
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if(lang === 'en') {
+            document.getElementById('userProblem').placeholder = "How are you feeling? Share your worry or struggle here...";
+            document.getElementById('shareBtn').innerText = "📤 Share with Others";
+        } else {
+            document.getElementById('userProblem').placeholder = "እንታይ ይስምዓካ ኣሎ? ጭንቀትካ ወይ ጸገምካ ኣብዚ ጽሓፍ...";
+            document.getElementById('shareBtn').innerText = "📤 ንኻልኦት ኣካፍል (Share)";
+        }
+    }
+
+    async function getComfort() {
+        const problem = document.getElementById('userProblem').value.trim();
+        const resultBox = document.getElementById('resultBox');
+        const shareBtn = document.getElementById('shareBtn');
+
+        if (API_KEY === "YOUR_API_KEY_HERE" || !API_KEY) {
+            alert("በጃኻ መጀመርታ ኣብ ውሽጢ እቲ ኮድ API Key ኣእቱ!");
+            return;
+        }
+        if (!problem) {
+            alert(currentLang === 'ti' ? "በጃኻ ዝስምዓካ ጸገም ወይ ጭንቀት ጽሓፍ!" : "Please write what is troubling you!");
+            return;
+        }
+
+        resultBox.style.display = "block";
+        shareBtn.style.display = "none";
+        resultBox.innerText = currentLang === 'ti' ? "ካብ ቃል ኣምላኽ መጸናንዒ ይዳሎ ኣሎ... 🌿⏳" : "Preparing comforting words from Scripture... 🌿⏳";
+
+        const promptText = currentLang === 'ti' 
+            ? `ንስኻ "ሩፍታ AI" ዝተባህለ ርህሩህ መንፈሳዊ ኣማኻሪ ኢኻ። ሓደ ሰብ በዚ ዝስዕብ ጸገም ይጭነቕ ኣሎ፦ "${problem}"። 
+               በጃኻ ብትግርኛ ጥራይ በዞም 2 ክፋላት ጥራይ መልሰሉ (ጸሎት ኣይትጽሓፍ፡ ከምኡ'ውን ከም ** ወይ > ዝበሉ ምልክታት ኣይትጠቐም)፦
+               📖 1. ዘጸናንዕ ጥቕሲ መጽሓፍ ቅዱስ (ምስ ምዕራፍን ፍቕድን)
+               💡 2. ሓጺርን ልቢ ዝትንክፍን ናይ እምነት ምኽሪ`
+            : `You are "Rufta AI", a compassionate Christian counselor. Someone is struggling with: "${problem}". 
+               Please respond in English with ONLY 2 parts (do NOT write a prayer, and do NOT use markdown symbols like ** or >):
+               📖 1. A comforting Bible verse (with reference)
+               💡 2. Short, encouraging faith-based advice`;
+
+        try {
+            const url = ['https', '://generativelanguage.', 'googleapis.', 'com/v1beta/models/gemini-3.8-flash:generateContent'].join('');
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': API_KEY
+                },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: promptText }] }]
+                })
+            });
+
+            const data = await response.json();
+            if (data.candidates && data.candidates[0].content) {
+                let cleanText = data.candidates[0].content.parts[0].text.replace(/\*\*/g, '').replace(/> /g, '');
+                resultBox.innerText = cleanText;
+                shareBtn.style.display = "block";
+            } else {
+                resultBox.innerText = "ጌጋ ተፈጢሩ ኣሎ። እቲ API Key ቅኑዕ ምዃኑ ኣረጋግጽ።";
+            }
+        } catch (error) {
+            resultBox.innerText = "ምስ ኢንተርነት ምትእስሳር ኣይተኻእለን። እንደገና ፈትን።";
+        }
+    }
+
+    function shareWord() {
+        const textToShare = document.getElementById('resultBox').innerText + "\n\n— ካብ ሩፍታ AI (Rufta AI) ዝተረኽበ መጸናንዒ ቃል 🌿";
+        if (navigator.share) {
+            navigator.share({
+                title: 'ሩፍታ AI - መጸናንዒ ቃል',
+                text: textToShare
+            }).catch(() => {});
+        } else {
+            navigator.clipboard.writeText(textToShare);
+            alert(currentLang === 'ti' ? "እቲ ቃል ኮፒ ተገይሩ ኣሎ! ሕጂ ኣብ WhatsApp ወይ Facebook Paste ጌርካ ለኣኾ።" : "Copied! You can now paste and share it.");
+        }
+    }
+</script>
+
+</body>
+</html>
