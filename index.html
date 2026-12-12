@@ -131,7 +131,7 @@
 </footer>
 
 <script>
-    "AQ.Ab8RN6ImvDiZctKcXwY"+"mWCEhyVPt1JDPUcI5yZYX1GIi6-s_AA";
+    "AQ.Ab8RN6Jxm7Atq1BF4b3D4Dqx_Kqvd5xwzL"+"7NhZG9O8RGtaGS3w";
     let currentLang = 'ti';
 
     (function setupPWA() {
@@ -201,10 +201,6 @@
         const resultBox = document.getElementById('resultBox');
         const shareBtn = document.getElementById('shareBtn');
 
-        if (!API_KEY) {
-            alert("በጃኻ መጀመርታ ኣብ ውሽጢ እቲ ኮድ API Key ኣእቱ!");
-            return;
-        }
         if (!problem) {
             alert(currentLang === 'ti' ? "በጃኻ ዝስምዓካ ጸገም ወይ ጭንቀት ጽሓፍ!" : "Please write what is troubling you!");
             return;
@@ -228,7 +224,6 @@
         try {
             let data = await callGemini('gemini-3.5-flash', promptText);
             
-            // እቲ ቀዳማይ ሞዴል ጻዕቂ እንተሃልይዎ ብቐጥታ ናብቲ ካልኣይ ሞዴል ይሰግር
             if (!data.candidates || !data.candidates[0].content) {
                 data = await callGemini('gemini-3.5-flash-lite', promptText);
             }
